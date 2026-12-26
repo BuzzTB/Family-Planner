@@ -1,0 +1,1132 @@
+Firebase-Au```html
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Familien-Planer Burgdorf</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-break-avoid {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .print-card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+      #view-fynn, #view-basti, #view-janine {
+        display: block !important;
+        margin-bottom: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen antialiased">
+
+  <!-- Toast-Container (kein alert() oder confirm()) -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm no-print"></div>
+
+  <div class="max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-7">
+
+    <!-- 1. HEADER -->
+    <header class="bg-slate-900 text-white rounded-3xl p-5 sm:p-7 shadow-lg print-card mb-5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <span class="inline-flex items-center gap-1.5 bg-slate-800 text-emerald-300 text-xs font-semibold px-3 py-1 rounded-full mb-2.5">
+            Ab 01.03.2027 • Am Wasserturm 20, Burgdorf
+          </span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+            Familien-Planer Burgdorf
+          </h1>
+          <p class="text-slate-300 text-xs sm:text-sm mt-1">
+            Fynn &amp; Elisa (KGS Sehnde) • Basti (Swiss Life) • Janine (Dienstwagen) • Anton (GS Breite Straße)
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 no-print">
+          <button
+            type="button"
+            onclick="handlePrint()"
+            class="inline-flex items-center gap-2 bg-white text-slate-900 hover:bg-slate-100 active:scale-[0.98] font-semibold text-sm px-4 py-2.5 rounded-xl transition shadow-sm"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z" />
+            </svg>
+            Plan drucken
+          </button>
+          <button
+            type="button"
+            onclick="downloadHtmlFile()"
+            class="inline-flex items-center gap-2 bg-emerald-500 text-white hover:bg-emerald-400 active:scale-[0.98] font-semibold text-sm px-4 py-2.5 rounded-xl transition shadow-sm"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+            </svg>
+            Als HTML speichern (für Druck)
+          </button>
+        </div>
+      </div>
+
+      <!-- Hinweis Bauarbeiten -->
+      <div class="mt-4 bg-amber-500/15 border border-amber-400/40 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="flex items-start gap-2.5 text-xs sm:text-sm text-amber-100 leading-relaxed">
+          <span class="text-base leading-none mt-0.5">⚠️</span>
+          <div>
+            <strong class="text-amber-300">Bauarbeiten Lehrte–Fallersleben (bis Juli 2027):</strong>
+            Bitte morgens Puffer einplanen und den <strong>sprinti-Joker</strong> als Backup nutzen.
+          </div>
+        </div>
+        <a
+          href="https://www.uestra.de"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="shrink-0 text-xs font-semibold bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 border border-amber-400/40 px-3 py-1.5 rounded-lg transition no-print"
+        >
+          ÜSTRA Live ↗
+        </a>
+      </div>
+    </header>
+
+    <!-- 2. NAVIGATION TABS -->
+    <nav class="grid grid-cols-3 gap-2 bg-slate-200/80 p-1.5 rounded-2xl mb-6 no-print">
+      <button
+        type="button"
+        id="tab-fynn"
+        onclick="switchTab('fynn')"
+        class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition bg-white text-slate-900 shadow-sm flex items-center justify-center gap-1.5"
+      >
+        <span>Fynn &amp; Elisa</span>
+      </button>
+      <button
+        type="button"
+        id="tab-basti"
+        onclick="switchTab('basti')"
+        class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5"
+      >
+        <span>Bastis Zentrale</span>
+        <span id="badge-basti" class="hidden bg-rose-500 text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded-full">0</span>
+      </button>
+      <button
+        type="button"
+        id="tab-janine"
+        onclick="switchTab('janine')"
+        class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5"
+      >
+        <span>Janines Zentrale</span>
+        <span id="badge-janine" class="hidden bg-purple-600 text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded-full">0</span>
+      </button>
+    </nav>
+
+    <!-- 3. TAB 1: FYNN & ELISA -->
+    <section id="view-fynn" class="space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+        <!-- Eingaben & eigene Anfragen -->
+        <div class="lg:col-span-4 space-y-4">
+          <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200 print-card">
+            <h2 class="text-lg font-extrabold text-slate-900 mb-1">Fynn &amp; Elisa</h2>
+            <p class="text-xs text-slate-500 mb-4">Wählt euren Tag, eure Schulzeiten und euren Favoriten-Weg für hin und zurück.</p>
+
+            <div class="space-y-3.5">
+              <div>
+                <label for="fynn-day" class="block text-xs font-bold uppercase tracking-wide text-slate-500 mb-1">Wochentag</label>
+                <select
+                  id="fynn-day"
+                  onchange="onFynnInputChange()"
+                  class="w-full bg-slate-50 border border-slate-300 text-slate-900 text-sm font-semibold rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                >
+                  <option value="Mo">Montag</option>
+                  <option value="Di">Dienstag</option>
+                  <option value="Mi">Mittwoch</option>
+                  <option value="Do">Donnerstag</option>
+                  <option value="Fr">Freitag</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="fynn-start" class="block text-xs font-bold uppercase tracking-wide text-slate-500 mb-1">Schulbeginn (KGS Sehnde)</label>
+                <select
+                  id="fynn-start"
+                  onchange="onFynnInputChange()"
+                  class="w-full bg-slate-50 border border-slate-300 text-slate-900 text-sm font-semibold rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                >
+                  <option value="1">1. Stunde (08:00 Uhr)</option>
+                  <option value="2">2. Stunde (08:50 Uhr)</option>
+                  <option value="3">3. Stunde (09:45 Uhr)</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="fynn-end" class="block text-xs font-bold uppercase tracking-wide text-slate-500 mb-1">Schulende (KGS Sehnde)</label>
+                <select
+                  id="fynn-end"
+                  onchange="onFynnInputChange()"
+                  class="w-full bg-slate-50 border border-slate-300 text-slate-900 text-sm font-semibold rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                >
+                  <option value="13:15">Nach der 6. Stunde (13:15 Uhr)</option>
+                  <option value="14:00">Nach der 7. Stunde (14:00 Uhr)</option>
+                  <option value="15:00">Nach der 8. Stunde (15:00 Uhr)</option>
+                  <option value="15:45">Nach der 9. Stunde (15:45 Uhr)</option>
+                </select>
+              </div>
+
+              <div class="no-print">
+                <label for="fynn-note" class="block text-xs font-bold uppercase tracking-wide text-slate-500 mb-1">Nachricht (optional)</label>
+                <input
+                  id="fynn-note"
+                  type="text"
+                  placeholder="z. B. Wir sind pünktlich am Nord-Spot"
+                  class="w-full bg-slate-50 border border-slate-300 text-slate-900 text-sm rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Anfragen & Status -->
+          <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200 print-card">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <h3 class="text-sm font-extrabold text-slate-900">Eure Anfragen &amp; Status</h3>
+              <button
+                type="button"
+                onclick="resetAllRequests()"
+                class="text-[11px] font-semibold text-rose-600 hover:text-rose-800 underline no-print"
+              >
+                Zurücksetzen
+              </button>
+            </div>
+            <div id="fynn-requests-status" class="space-y-2 text-xs text-slate-600">
+              <p class="text-slate-400 italic">Noch keine Anfragen gesendet.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Übersicht 'Gewählte Wege' + Karten-Ranking -->
+        <div class="lg:col-span-8 space-y-5">
+
+          <!-- NEU: Sichtbare Übersicht 'Gewählte Wege für [Tag]' -->
+          <div id="fynn-selected-summary" class="bg-emerald-50 border-2 border-emerald-200 rounded-3xl p-4 sm:p-5 print-card print-break-avoid">
+            <!-- per JS gerendert -->
+          </div>
+
+          <!-- Morgens hin -->
+          <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 print-card print-break-avoid">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <h2 class="text-lg font-extrabold text-slate-900">Morgens hin (Burgdorf → KGS Sehnde)</h2>
+              <span id="am-target-pill" class="text-xs font-bold bg-indigo-50 text-indigo-700 px-3 py-1 rounded-full">Ziel: 08:00 Uhr</span>
+            </div>
+            <div id="am-routes-container" class="space-y-3"></div>
+          </div>
+
+          <!-- Nachmittags zurück -->
+          <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 print-card print-break-avoid">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <h2 class="text-lg font-extrabold text-slate-900">Nachmittags zurück (KGS Sehnde → Burgdorf)</h2>
+              <span id="pm-target-pill" class="text-xs font-bold bg-emerald-50 text-emerald-700 px-3 py-1 rounded-full">Schulende: 13:15 Uhr</span>
+            </div>
+            <div id="pm-routes-container" class="space-y-3"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. TAB 2: BASTIS ZENTRALE -->
+    <section id="view-basti" class="hidden space-y-6">
+
+      <!-- NEU: Überblick 'Gewählte Wege der Twins' -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-emerald-200 print-card print-break-avoid">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900">Gewählte Wege der Twins (Mo–Fr)</h2>
+            <p class="text-xs text-slate-500">Live-Überblick, welchen Hin- und Rückweg Fynn &amp; Elisa für die Woche ausgewählt haben.</p>
+          </div>
+        </div>
+        <div id="basti-twins-overview" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5"></div>
+      </div>
+
+      <!-- Wochenplanung -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 print-card print-break-avoid">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900">Bastis Wochenplanung (Swiss Life)</h2>
+            <p class="text-xs text-slate-500">Standard: Mo HO, Di Büro, Mi HO, Do HO, Fr HO. Mindestens 2 Tage mit Büro-Präsenz (inkl. Split-Tagen).</p>
+          </div>
+          <span id="week-office-badge" class="text-xs font-bold px-3 py-1.5 rounded-full bg-amber-100 text-amber-800">
+            1 Tag mit Büro-Präsenz
+          </span>
+        </div>
+
+        <div id="week-warning-box" class="hidden mb-4 bg-amber-50 border border-amber-300 text-amber-900 rounded-2xl p-3.5 text-xs sm:text-sm font-semibold">
+          ⚠️ Hinweis: Aktuell ist weniger als 2 Tage mit Büro-Präsenz (inkl. Split-Tagen) eingeplant. Bitte noch mindestens einen weiteren Büro- oder Split-Tag wählen.
+        </div>
+
+        <div id="basti-week-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+      </div>
+
+      <!-- 40-%-Monats-Quoten-Rechner -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 print-card print-break-avoid">
+        <h2 class="text-lg font-extrabold text-slate-900 mb-1">40-%-Monats-Quoten-Rechner</h2>
+        <p class="text-xs text-slate-500 mb-4">Berechnet deine benötigten Büro-Tage im Monat inkl. +1 Tag Sicherheitspuffer.</p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+          <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200">
+            <label for="q-workdays" class="block text-[11px] font-bold uppercase tracking-wide text-slate-500 mb-1">Arbeitstage im Monat</label>
+            <input id="q-workdays" type="number" min="1" max="23" value="21" oninput="onQuotaChange()" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-base font-extrabold text-slate-900" />
+          </div>
+          <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200">
+            <label for="q-holidays" class="block text-[11px] font-bold uppercase tracking-wide text-slate-500 mb-1">Feiertage</label>
+            <input id="q-holidays" type="number" min="0" max="15" value="0" oninput="onQuotaChange()" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-base font-extrabold text-slate-900" />
+          </div>
+          <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200">
+            <label for="q-sick" class="block text-[11px] font-bold uppercase tracking-wide text-slate-500 mb-1">Krankheitstage</label>
+            <input id="q-sick" type="number" min="0" max="23" value="0" oninput="onQuotaChange()" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-base font-extrabold text-slate-900" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="bg-slate-900 text-white rounded-2xl p-4">
+            <p class="text-[11px] uppercase tracking-wide text-slate-400 font-semibold">Netto-Arbeitstage</p>
+            <p id="q-res-net" class="text-2xl font-extrabold mt-0.5">21</p>
+          </div>
+          <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-4">
+            <p class="text-[11px] uppercase tracking-wide text-indigo-700 font-bold">Benötigt für 40 %</p>
+            <p id="q-res-req" class="text-2xl font-extrabold text-indigo-950 mt-0.5">9 Tage</p>
+            <p id="q-res-detail" class="text-[11px] text-indigo-700 mt-0.5">21 × 0,40 = 8,4 (aufgerundet)</p>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4">
+            <p class="text-[11px] uppercase tracking-wide text-emerald-700 font-bold">Empfehlung (+1 Puffer)</p>
+            <p id="q-res-buf" class="text-2xl font-extrabold text-emerald-950 mt-0.5">10 Tage</p>
+            <p class="text-[11px] text-emerald-700 mt-0.5">Sicher bei spontanen Ausfällen</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Feste Termine / Blocker -->
+        <div class="lg:col-span-5 bg-white rounded-3xl p-5 shadow-sm border border-slate-200 print-card print-break-avoid">
+          <h3 class="text-base font-extrabold text-slate-900 mb-3">Feste Termine / Blocker</h3>
+          <div id="basti-blockers-list" class="space-y-2 mb-4"></div>
+
+          <div class="space-y-2 pt-3 border-t border-slate-100 no-print">
+            <div class="grid grid-cols-2 gap-2">
+              <select id="new-blocker-day" class="bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-semibold">
+                <option value="Mo">Mo</option>
+                <option value="Di">Di</option>
+                <option value="Mi">Mi</option>
+                <option value="Do">Do</option>
+                <option value="Fr">Fr</option>
+                <option value="Do/Fr">Do/Fr (alle 2 Wo.)</option>
+              </select>
+              <input id="new-blocker-time" type="text" placeholder="Uhrzeit (z. B. 17:00)" class="bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-2 text-xs" />
+            </div>
+            <div class="flex gap-2">
+              <input id="new-blocker-title" type="text" placeholder="Termin (z. B. Probe)" class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs" />
+              <button type="button" onclick="addBlocker()" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition">
+                + Hinzufügen
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Offene Anfragen an Basti -->
+        <div class="lg:col-span-7 bg-white rounded-3xl p-5 shadow-sm border border-slate-200 print-card print-break-avoid">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h3 class="text-base font-extrabold text-slate-900">Offene Anfragen von Fynn &amp; Elisa</h3>
+            <button type="button" onclick="clearResolved('basti')" class="text-xs font-semibold text-slate-500 hover:text-slate-800 underline no-print">
+              Erledigte aufräumen
+            </button>
+          </div>
+          <div id="basti-requests-list" class="space-y-3">
+            <p class="text-sm text-slate-400 italic py-4">Keine offenen Anfragen.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. TAB 3: JANINES ZENTRALE -->
+    <section id="view-janine" class="hidden space-y-6">
+
+      <!-- NEU: Überblick 'Gewählte Wege der Twins' -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-emerald-200 print-card print-break-avoid">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900">Gewählte Wege der Twins (Mo–Fr)</h2>
+            <p class="text-xs text-slate-500">So siehst du sofort, wie Fynn &amp; Elisa für jeden Tag geplant haben.</p>
+          </div>
+        </div>
+        <div id="janine-twins-overview" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5"></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Abhol-Joker -->
+        <div class="lg:col-span-5 bg-white rounded-3xl p-5 shadow-sm border border-purple-200 print-card print-break-avoid">
+          <h2 class="text-lg font-extrabold text-slate-900 mb-1">Janines Zentrale</h2>
+          <p class="text-xs text-slate-500 mb-4">Aktiviere den Abhol-Joker, damit Fynn &amp; Elisa dich nachmittags direkt wählen und anfragen können.</p>
+
+          <div class="space-y-4">
+            <label class="flex items-center justify-between gap-3 cursor-pointer bg-purple-50 border border-purple-200 rounded-2xl p-3.5">
+              <div>
+                <span class="block text-sm font-extrabold text-purple-950">Abhol-Joker heute aktiv</span>
+                <span class="block text-[11px] text-purple-800/80">Erscheint oben im Nachmittagsbereich</span>
+              </div>
+              <input id="janine-active" type="checkbox" onchange="onJanineChange()" class="w-6 h-6 accent-purple-600 rounded cursor-pointer" />
+            </label>
+
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wide text-slate-500 mb-1.5">Standort (Schnellauswahl)</label>
+              <div class="flex flex-wrap gap-1.5 mb-2 no-print">
+                <button type="button" onclick="setJanineLoc('Hannover Hbf')" class="text-[11px] font-bold bg-purple-100 hover:bg-purple-200 text-purple-900 px-2.5 py-1.5 rounded-lg transition">Hannover Hbf</button>
+                <button type="button" onclick="setJanineLoc('Karl-Wiechert-Allee')" class="text-[11px] font-bold bg-purple-100 hover:bg-purple-200 text-purple-900 px-2.5 py-1.5 rounded-lg transition">Karl-Wiechert-Allee</button>
+                <button type="button" onclick="setJanineLoc('Anderten')" class="text-[11px] font-bold bg-purple-100 hover:bg-purple-200 text-purple-900 px-2.5 py-1.5 rounded-lg transition">Anderten</button>
+                <button type="button" onclick="setJanineLoc('Lehrte')" class="text-[11px] font-bold bg-purple-100 hover:bg-purple-200 text-purple-900 px-2.5 py-1.5 rounded-lg transition">Lehrte</button>
+                <button type="button" onclick="setJanineLoc('Misburg')" class="text-[11px] font-bold bg-purple-100 hover:bg-purple-200 text-purple-900 px-2.5 py-1.5 rounded-lg transition">Misburg</button>
+              </div>
+              <input id="janine-location" type="text" placeholder="Oder eigenen Standort eingeben…" oninput="onJanineChange()" class="w-full bg-slate-50 border border-slate-300 text-slate-900 text-sm font-semibold rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-purple-600" />
+            </div>
+
+            <div>
+              <label for="janine-window" class="block text-xs font-bold uppercase tracking-wide text-slate-500 mb-1">Zeitfenster</label>
+              <input id="janine-window" type="text" placeholder="z. B. ab 13:30 Uhr" oninput="onJanineChange()" class="w-full bg-slate-50 border border-slate-300 text-slate-900 text-sm font-semibold rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-purple-600" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Offene Anfragen an Janine -->
+        <div class="lg:col-span-7 bg-white rounded-3xl p-5 shadow-sm border border-slate-200 print-card print-break-avoid">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h3 class="text-base font-extrabold text-slate-900">Offene Anfragen an Janine</h3>
+            <button type="button" onclick="clearResolved('janine')" class="text-xs font-semibold text-slate-500 hover:text-slate-800 underline no-print">
+              Erledigte aufräumen
+            </button>
+          </div>
+          <div id="janine-requests-list" class="space-y-3">
+            <p class="text-sm text-slate-400 italic py-4">Keine offenen Anfragen an Janine.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. ANTON (Standard, kurz & neutral) -->
+    <footer class="mt-6 print-break-avoid">
+      <div class="bg-slate-100 border border-slate-200 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="text-xs sm:text-sm font-bold text-slate-800">
+          Anton (GS Breite Straße): <span class="font-medium text-slate-600">Janine fährt Anton (GS Breite Straße, 07:35–07:50 Uhr).</span>
+        </div>
+        <span class="text-[11px] font-semibold text-slate-400">Standard-Eintrag</span>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'familien_planer_burgdorf_v2';
+
+    const DEFAULT_STATE = {
+      selectedDay: 'Mo',
+      startKey: '1',
+      endVal: '13:15',
+      chosenRoutes: {
+        Mo: { am: null, pm: null },
+        Di: { am: null, pm: null },
+        Mi: { am: null, pm: null },
+        Do: { am: null, pm: null },
+        Fr: { am: null, pm: null }
+      },
+      week: {
+        Mo: { label: 'Montag', work: 'ho' },
+        Di: { label: 'Dienstag', work: 'office' },
+        Mi: { label: 'Mittwoch', work: 'ho' },
+        Do: { label: 'Donnerstag', work: 'ho' },
+        Fr: { label: 'Freitag', work: 'ho' }
+      },
+      quota: { workdays: 21, holidays: 0, sick: 0 },
+      blockers: [
+        { id: 'b1', day: 'Mo', time: 'Nachmittag', title: 'Gitarrenschüler' },
+        { id: 'b2', day: 'Di', time: '17:00', title: 'LSD Bandprobe' },
+        { id: 'b3', day: 'Mi', time: '19:30', title: 'BigBandBurgdorf' },
+        { id: 'b4', day: 'Do', time: 'Abend', title: 'Break Every Rule' },
+        { id: 'b5', day: 'Do/Fr', time: 'Mittags', title: 'Alicia & Amelie' }
+      ],
+      janine: {
+        active: false,
+        location: 'Karl-Wiechert-Allee',
+        timeWindow: 'ab 13:30 Uhr'
+      },
+      requests: []
+    };
+
+    const START_DATA = {
+      '1': { label: '08:00 Uhr', lehrteDep: '07:05', lehrteDrop: '07:17', busDep: '06:48', busArr: '07:40–07:43', s7Dep: '06:24' },
+      '2': { label: '08:50 Uhr', lehrteDep: '08:05', lehrteDrop: '08:17', busDep: null, busArr: null, s7Dep: '07:24' },
+      '3': { label: '09:45 Uhr', lehrteDep: '09:05', lehrteDrop: '09:17', busDep: null, busArr: null, s7Dep: '08:24' }
+    };
+
+    const PM_BUS_MAP = {
+      '13:15': 'ab KGS ca. 13:20 → an Burgdorf ca. 14:12–14:15',
+      '14:00': 'ab KGS ca. 14:10 → an Burgdorf ca. 15:02–15:05',
+      '15:00': 'ab KGS ca. 15:10 → an Burgdorf ca. 16:02–16:05',
+      '15:45': 'ab KGS ca. 15:55 → an Burgdorf ca. 16:47–16:50'
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        const parsed = JSON.parse(raw);
+        return {
+          ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
+          ...parsed,
+          chosenRoutes: { ...JSON.parse(JSON.stringify(DEFAULT_STATE.chosenRoutes)), ...(parsed.chosenRoutes || {}) },
+          week: { ...JSON.parse(JSON.stringify(DEFAULT_STATE.week)), ...(parsed.week || {}) },
+          quota: { ...DEFAULT_STATE.quota, ...(parsed.quota || {}) },
+          janine: { ...DEFAULT_STATE.janine, ...(parsed.janine || {}) },
+          blockers: Array.isArray(parsed.blockers) ? parsed.blockers : JSON.parse(JSON.stringify(DEFAULT_STATE.blockers)),
+          requests: Array.isArray(parsed.requests) ? parsed.requests : []
+        };
+      } catch (err) {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.warn('localStorage nicht verfügbar:', err);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg, type) {
+      const container = document.getElementById('toast-container');
+      const div = document.createElement('div');
+      const cls = type === 'success'
+        ? 'bg-emerald-600 text-white'
+        : type === 'warning'
+          ? 'bg-amber-500 text-white'
+          : 'bg-slate-900 text-white';
+      div.className = cls + ' text-xs sm:text-sm font-semibold px-4 py-3 rounded-2xl shadow-lg transition-opacity duration-300';
+      div.textContent = msg;
+      container.appendChild(div);
+      setTimeout(function () {
+        div.style.opacity = '0';
+        setTimeout(function () { div.remove(); }, 300);
+      }, 3200);
+    }
+
+    function handlePrint() {
+      try {
+        window.print();
+        showToast('Falls sich kein Druckdialog öffnet: Bitte „Als HTML speichern (für Druck)“ nutzen und lokal drucken.', 'info');
+      } catch (err) {
+        showToast('Drucken in dieser Vorschau blockiert. Bitte „Als HTML speichern (für Druck)“ nutzen.', 'warning');
+      }
+    }
+
+    function downloadHtmlFile() {
+      const content = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([content], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'familien-planer-burgdorf.html';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast('Datei „familien-planer-burgdorf.html“ heruntergeladen.', 'success');
+    }
+
+    function switchTab(tab) {
+      const tabs = ['fynn', 'basti', 'janine'];
+      tabs.forEach(function (t) {
+        const view = document.getElementById('view-' + t);
+        const btn = document.getElementById('tab-' + t);
+        if (!view || !btn) return;
+        const active = t === tab;
+        view.classList.toggle('hidden', !active);
+        btn.className = active
+          ? 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition bg-white text-slate-900 shadow-sm flex items-center justify-center gap-1.5'
+          : 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5';
+      });
+    }
+
+    function selectRoute(directionKey, routeId, title, timeText) {
+      const day = state.selectedDay;
+      if (!state.chosenRoutes[day]) {
+        state.chosenRoutes[day] = { am: null, pm: null };
+      }
+      state.chosenRoutes[day][directionKey] = {
+        id: routeId,
+        title: title,
+        time: timeText
+      };
+      saveState();
+      renderAll();
+      const label = directionKey === 'am' ? 'Hinweg' : 'Rückweg';
+      showToast(state.week[day].label + ' (' + label + ') gewählt: ' + title, 'success');
+    }
+
+    function buildRouteCard(opts) {
+      const dayChoice = state.chosenRoutes[state.selectedDay] || { am: null, pm: null };
+      const chosenObj = opts.dirKey === 'am' ? dayChoice.am : dayChoice.pm;
+      const isSelected = Boolean(chosenObj && chosenObj.id === opts.routeId);
+      const isMuted = Boolean(opts.muted) && !isSelected;
+      const isJanine = opts.target === 'janine';
+
+      let wrapperCls = 'rounded-2xl p-4 border-2 transition ';
+      if (isSelected) {
+        wrapperCls += 'border-emerald-500 bg-emerald-50/70 shadow-sm';
+      } else if (isMuted) {
+        wrapperCls += 'border-dashed border-slate-300 bg-slate-100/80 opacity-80';
+      } else if (isJanine) {
+        wrapperCls += 'border-purple-300 bg-purple-50/60';
+      } else {
+        wrapperCls += 'border-slate-200 bg-white';
+      }
+
+      const selectBtnCls = isSelected
+        ? 'bg-emerald-600 hover:bg-emerald-500 text-white'
+        : 'bg-slate-900 hover:bg-slate-800 text-white';
+      const selectBtnText = isSelected ? '✓ Gewählt' : 'Diesen Weg wählen';
+
+      const reqBtnCls = isJanine
+        ? 'bg-purple-600 hover:bg-purple-500 text-white'
+        : 'bg-indigo-600 hover:bg-indigo-500 text-white';
+      const reqBtnText = isJanine ? 'Janine anfragen' : 'Bei Basti anfragen';
+
+      const liveBadgeHtml = opts.showLiveBadge
+        ? '<a href="https://www.uestra.de" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 bg-emerald-100 hover:bg-emerald-200 text-emerald-900 border border-emerald-300 text-[10px] font-bold px-2 py-0.5 rounded-full transition no-print"><span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>Live-Abfahrt prüfen ↗</a>'
+        : '';
+
+      const selectedBadgeHtml = isSelected
+        ? '<span class="inline-flex items-center gap-1 bg-emerald-600 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full">✓ Gewählt</span>'
+        : '<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ' + opts.badgeCls + '">' + escapeHtml(opts.badge) + '</span>';
+
+      const safeTitle = escapeHtml(opts.title).replace(/'/g, '');
+      const safeTime = escapeHtml(opts.time).replace(/'/g, '');
+      const safeDir = escapeHtml(opts.dirLabel);
+      const safeTarget = escapeHtml(opts.target || 'basti');
+      const safeRouteId = escapeHtml(opts.routeId);
+      const safeDirKey = escapeHtml(opts.dirKey);
+
+      return [
+        '<div class="' + wrapperCls + '">',
+        '  <div class="flex flex-wrap items-center justify-between gap-2 mb-1">',
+        '    <span class="text-xs font-extrabold text-slate-500">' + escapeHtml(opts.rank) + '</span>',
+        selectedBadgeHtml,
+        '  </div>',
+        '  <h3 class="text-sm sm:text-base font-extrabold text-slate-900">' + escapeHtml(opts.title) + '</h3>',
+        '  <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs font-semibold text-slate-700">',
+        '    <span>🕒 ' + escapeHtml(opts.time) + '</span>',
+        '    <span class="inline-flex flex-wrap items-center gap-1.5"><span>⏱️ ' + escapeHtml(opts.duration) + '</span>' + liveBadgeHtml + '</span>',
+        '    <span>🔁 ' + escapeHtml(opts.transfers) + '</span>',
+        '  </div>',
+        '  <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">' + escapeHtml(opts.desc) + '</p>',
+        '  <div class="mt-3 flex flex-wrap items-center gap-2 no-print">',
+        '    <button type="button" onclick="selectRoute(\'' + safeDirKey + '\', \'' + safeRouteId + '\', \'' + safeTitle + '\', \'' + safeTime + '\')" class="w-full sm:w-auto text-xs font-bold px-4 py-2 rounded-xl transition active:scale-[0.98] ' + selectBtnCls + '">' + selectBtnText + '</button>',
+        '    <button type="button" onclick="sendRequest(\'' + safeDir + '\', \'' + safeTitle + '\', \'' + safeTarget + '\')" class="w-full sm:w-auto text-xs font-bold px-4 py-2 rounded-xl transition active:scale-[0.98] ' + reqBtnCls + '">' + reqBtnText + '</button>',
+        '    <a href="https://www.uestra.de" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto inline-flex items-center justify-center text-xs font-bold px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 transition">Live-Zeiten in ÜSTRA prüfen ↗</a>',
+        '  </div>',
+        '</div>'
+      ].join('\n');
+    }
+
+    function renderTwinsOverviewGrid(containerId) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      const html = Object.keys(state.week).map(function (key) {
+        const dayInfo = state.week[key];
+        const ch = state.chosenRoutes[key] || { am: null, pm: null };
+        const amText = ch.am ? escapeHtml(ch.am.title) : '<span class="text-slate-400 italic">Noch nicht gewählt</span>';
+        const pmText = ch.pm ? escapeHtml(ch.pm.title) : '<span class="text-slate-400 italic">Noch nicht gewählt</span>';
+        const hasAny = Boolean(ch.am || ch.pm);
+        return [
+          '<div class="rounded-2xl p-3 border ' + (hasAny ? 'bg-emerald-50/70 border-emerald-200' : 'bg-slate-50 border-slate-200') + ' text-xs">',
+          '  <div class="font-extrabold text-slate-900 mb-1.5">' + escapeHtml(dayInfo.label) + '</div>',
+          '  <div class="space-y-1">',
+          '    <div><span class="font-bold text-slate-500">Hin:</span> <span class="text-slate-800 font-semibold">' + amText + '</span></div>',
+          '    <div><span class="font-bold text-slate-500">Zurück:</span> <span class="text-slate-800 font-semibold">' + pmText + '</span></div>',
+          '  </div>',
+          '</div>'
+        ].join('');
+      }).join('');
+      container.innerHTML = html;
+    }
+
+    function onFynnInputChange() {
+      state.selectedDay = document.getElementById('fynn-day').value;
+      state.startKey = document.getElementById('fynn-start').value;
+      state.endVal = document.getElementById('fynn-end').value;
+      saveState();
+      renderFynnView();
+    }
+
+    function sendRequest(direction, title, target) {
+      const noteEl = document.getElementById('fynn-note');
+      const note = noteEl ? noteEl.value.trim() : '';
+      const dayLabel = state.week[state.selectedDay].label;
+      const req = {
+        id: 'req_' + Date.now(),
+        target: target || 'basti',
+        dayLabel: dayLabel,
+        direction: direction,
+        title: title,
+        start: START_DATA[state.startKey].label,
+        end: state.endVal + ' Uhr',
+        note: note,
+        status: 'pending',
+        reply: '',
+        createdAt: new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })
+      };
+      state.requests.unshift(req);
+      if (noteEl) noteEl.value = '';
+      saveState();
+      renderAll();
+      showToast('Anfrage an ' + (target === 'janine' ? 'Janine' : 'Basti') + ' gesendet.', 'success');
+    }
+
+    function respondRequest(reqId, status) {
+      const req = state.requests.find(function (r) { return r.id === reqId; });
+      if (!req) return;
+      req.status = status;
+      const isJanine = req.target === 'janine';
+      if (status === 'counter') {
+        const input = document.getElementById('counter-' + reqId);
+        req.reply = (input && input.value.trim())
+          ? input.value.trim()
+          : (isJanine ? 'Kann euch 30 Min. später einsammeln.' : 'Ich kann euch 1 Std. später in Lehrte einsammeln.');
+      } else if (status === 'approved') {
+        req.reply = isJanine ? 'Passt! Ich sammle euch ein.' : 'Passt! Ist fest eingeplant.';
+      } else {
+        req.reply = 'Klappt heute leider nicht – bitte Direktbus 962 nutzen.';
+      }
+      saveState();
+      renderAll();
+      showToast('Antwort gespeichert.', 'info');
+    }
+
+    function clearResolved(target) {
+      state.requests = state.requests.filter(function (r) {
+        if (r.target !== target) return true;
+        return r.status === 'pending';
+      });
+      saveState();
+      renderAll();
+    }
+
+    function resetAllRequests() {
+      state.requests = [];
+      saveState();
+      renderAll();
+      showToast('Alle Anfragen wurden zurückgesetzt.', 'info');
+    }
+
+    function updateWeekWork(dayKey, val) {
+      state.week[dayKey].work = val;
+      saveState();
+      renderBastiView();
+    }
+
+    function onQuotaChange() {
+      state.quota.workdays = Math.max(1, parseInt(document.getElementById('q-workdays').value || '21', 10));
+      state.quota.holidays = Math.max(0, parseInt(document.getElementById('q-holidays').value || '0', 10));
+      state.quota.sick = Math.max(0, parseInt(document.getElementById('q-sick').value || '0', 10));
+      saveState();
+      renderQuota();
+    }
+
+    function addBlocker() {
+      const day = document.getElementById('new-blocker-day').value;
+      const time = document.getElementById('new-blocker-time').value.trim() || 'Zeit offen';
+      const title = document.getElementById('new-blocker-title').value.trim();
+      if (!title) {
+        showToast('Bitte einen Titel für den Blocker eingeben.', 'warning');
+        return;
+      }
+      state.blockers.push({ id: 'b_' + Date.now(), day: day, time: time, title: title });
+      document.getElementById('new-blocker-time').value = '';
+      document.getElementById('new-blocker-title').value = '';
+      saveState();
+      renderBastiView();
+      showToast('Blocker hinzugefügt.', 'success');
+    }
+
+    function removeBlocker(id) {
+      state.blockers = state.blockers.filter(function (b) { return b.id !== id; });
+      saveState();
+      renderBastiView();
+    }
+
+    function onJanineChange() {
+      state.janine.active = document.getElementById('janine-active').checked;
+      state.janine.location = document.getElementById('janine-location').value.trim() || 'Hannover';
+      state.janine.timeWindow = document.getElementById('janine-window').value.trim() || 'nach Absprache';
+      saveState();
+      renderFynnView();
+      renderJanineView();
+    }
+
+    function setJanineLoc(loc) {
+      document.getElementById('janine-location').value = loc;
+      onJanineChange();
+    }
+
+    function renderFynnView() {
+      document.getElementById('fynn-day').value = state.selectedDay;
+      document.getElementById('fynn-start').value = state.startKey;
+      document.getElementById('fynn-end').value = state.endVal;
+
+      const dayLabel = state.week[state.selectedDay].label;
+      const ch = state.chosenRoutes[state.selectedDay] || { am: null, pm: null };
+      const summaryEl = document.getElementById('fynn-selected-summary');
+      const amSummary = ch.am
+        ? '<div class="font-bold text-slate-900">' + escapeHtml(ch.am.title) + '</div><div class="text-[11px] text-emerald-800">' + escapeHtml(ch.am.time) + '</div>'
+        : '<div class="text-xs text-slate-500 italic">Noch nicht gewählt</div>';
+      const pmSummary = ch.pm
+        ? '<div class="font-bold text-slate-900">' + escapeHtml(ch.pm.title) + '</div><div class="text-[11px] text-emerald-800">' + escapeHtml(ch.pm.time) + '</div>'
+        : '<div class="text-xs text-slate-500 italic">Noch nicht gewählt</div>';
+
+      summaryEl.innerHTML = [
+        '<div class="flex flex-wrap items-center justify-between gap-2 mb-3">',
+        '  <h2 class="text-base font-extrabold text-emerald-950">Gewählte Wege für ' + escapeHtml(dayLabel) + '</h2>',
+        (ch.am && ch.pm)
+          ? '  <span class="bg-emerald-600 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full">✓ Komplett geplant</span>'
+          : '  <span class="bg-emerald-200/70 text-emerald-900 text-[11px] font-bold px-2.5 py-0.5 rounded-full">Bitte unten wählen</span>',
+        '</div>',
+        '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">',
+        '  <div class="bg-white rounded-2xl p-3 border border-emerald-200">',
+        '    <div class="text-[11px] font-bold uppercase tracking-wide text-slate-500 mb-1">Hinweg</div>',
+        amSummary,
+        '  </div>',
+        '  <div class="bg-white rounded-2xl p-3 border border-emerald-200">',
+        '    <div class="text-[11px] font-bold uppercase tracking-wide text-slate-500 mb-1">Rückweg</div>',
+        pmSummary,
+        '  </div>',
+        '</div>'
+      ].join('');
+
+      const st = START_DATA[state.startKey];
+      document.getElementById('am-target-pill').textContent = 'Ziel: ' + st.label;
+      document.getElementById('pm-target-pill').textContent = 'Schulende: ' + state.endVal + ' Uhr';
+
+      const amCards = [];
+      amCards.push(buildRouteCard({
+        dirKey: 'am',
+        routeId: 'am_bus962',
+        dirLabel: 'Hinweg',
+        rank: 'Rang 1 • Favorit',
+        title: 'Direktbus 962 (Burgdorf Bhf → Sehnde Schulzentrum)',
+        badge: '0x umsteigen',
+        badgeCls: 'bg-emerald-100 text-emerald-800',
+        time: st.busDep
+          ? 'ab ' + st.busDep + ' → an ca. ' + st.busArr
+          : 'ab 06:48 → an ca. 07:40–07:43 (nur 1. Std.)',
+        duration: 'ca. 50–55 Min.',
+        transfers: '0x umsteigen',
+        desc: 'Direktverbindung ohne Umstieg bis zum Schulzentrum Sehnde.',
+        target: 'basti',
+        showLiveBadge: true
+      }));
+
+      amCards.push(buildRouteCard({
+        dirKey: 'am',
+        routeId: 'am_lehrte',
+        dirLabel: 'Hinweg',
+        rank: 'Rang 2 • Kiss-&-Ride mit Basti',
+        title: 'Lehrte „Nord-Spot“ → S3 nach Sehnde',
+        badge: '0x umsteigen (S3)',
+        badgeCls: 'bg-blue-100 text-blue-800',
+        time: 'Abfahrt ' + st.lehrteDep + ' • Absetzen ' + st.lehrteDrop + ' Uhr',
+        duration: 'ca. 40–45 Min.',
+        transfers: '0x umsteigen (S3)',
+        desc: 'Basti setzt euch in Lehrte Nord ab, dann 5 Min. Fußweg zur S3 nach Sehnde.',
+        target: 'basti'
+      }));
+
+      amCards.push(buildRouteCard({
+        dirKey: 'am',
+        routeId: 'am_sprinti',
+        dirLabel: 'Hinweg',
+        rank: 'Alternative • sprinti-Joker',
+        title: 'sprinti (Baustellen-Backup Lehrte–Fallersleben bis Juli 2027)',
+        badge: 'bis Juli 2027',
+        badgeCls: 'bg-amber-100 text-amber-800',
+        time: 'Flexibel per sprinti-App',
+        duration: 'ca. 15–25 Min.',
+        transfers: '0x',
+        desc: 'Wegen Bauarbeiten bis Juli 2027 als flexibler Zubringer über die sprinti-App buchbar.',
+        target: 'basti'
+      }));
+
+      amCards.push(buildRouteCard({
+        dirKey: 'am',
+        routeId: 'am_s7',
+        dirLabel: 'Hinweg',
+        rank: 'Notfall-Theorie (ausgegraut)',
+        title: 'S7 (' + st.s7Dep + ' Uhr ab Burgdorf) → Lehrte → S3',
+        badge: 'Nur Notfall',
+        badgeCls: 'bg-slate-200 text-slate-600',
+        time: 'S7 ab ' + st.s7Dep + ' Uhr',
+        duration: 'ca. 50–60 Min.',
+        transfers: '1x umsteigen',
+        desc: 'Sehr früher Start – nur als Backup gedacht, falls Bus 962 und Lehrte Nord nicht klappen.',
+        target: 'basti',
+        muted: true
+      }));
+
+      document.getElementById('am-routes-container').innerHTML = amCards.join('');
+
+      const pmBusTime = PM_BUS_MAP[state.endVal] || 'ab KGS ca. 13:20 → an Burgdorf ca. 14:12–14:15';
+      const pmCards = [];
+
+      if (state.janine.active) {
+        pmCards.push(buildRouteCard({
+          dirKey: 'pm',
+          routeId: 'pm_janine',
+          dirLabel: 'Rückweg',
+          rank: 'AKTIV • Janines Abhol-Joker',
+          title: 'Mama (Janine) holt ab: ' + state.janine.location,
+          badge: state.janine.timeWindow,
+          badgeCls: 'bg-purple-200 text-purple-900',
+          time: state.janine.location + ' (' + state.janine.timeWindow + ')',
+          duration: 'flexibel',
+          transfers: '0–1x',
+          desc: 'Janine hat ihren Abhol-Joker aktiviert. Hier direkt wählen und anfragen!',
+          target: 'janine'
+        }));
+      }
+
+      pmCards.push(buildRouteCard({
+        dirKey: 'pm',
+        routeId: 'pm_bus962',
+        dirLabel: 'Rückweg',
+        rank: 'Rang 1 • Favorit',
+        title: 'Direktbus 962 (Sehnde Schulzentrum → Burgdorf Bhf)',
+        badge: '0x umsteigen',
+        badgeCls: 'bg-emerald-100 text-emerald-800',
+        time: pmBusTime,
+        duration: 'ca. 50–55 Min.',
+        transfers: '0x umsteigen',
+        desc: 'Bequem ohne Umstieg zurück nach Burgdorf (Richtzeit passend zum Schulende).',
+        target: 'basti',
+        showLiveBadge: true
+      }));
+
+      pmCards.push(buildRouteCard({
+        dirKey: 'pm',
+        routeId: 'pm_lehrte',
+        dirLabel: 'Rückweg',
+        rank: 'Rang 2 • Rolling Pickup mit Basti',
+        title: 'Lehrte „Nord-Spot“ (Abholung auf Rückweg)',
+        badge: '0x umsteigen (S3)',
+        badgeCls: 'bg-blue-100 text-blue-800',
+        time: 'Nach Schulende ' + state.endVal + ' Uhr',
+        duration: 'ca. 30–35 Min.',
+        transfers: '0x',
+        desc: '5 Min. Fußweg vom Bahnhof Lehrte zum Nord-Spot – kurzes Einsammeln durch Basti.',
+        target: 'basti'
+      }));
+
+      pmCards.push(buildRouteCard({
+        dirKey: 'pm',
+        routeId: 'pm_sprinti',
+        dirLabel: 'Rückweg',
+        rank: 'Alternative • sprinti-Joker',
+        title: 'sprinti (Baustellen-Backup Lehrte–Fallersleben bis Juli 2027)',
+        badge: 'bis Juli 2027',
+        badgeCls: 'bg-amber-100 text-amber-800',
+        time: 'Ab ' + state.endVal + ' Uhr per sprinti-App',
+        duration: 'ca. 15–30 Min.',
+        transfers: '0x',
+        desc: 'Zuverlässiges Backup bei S-Bahn-Ausfällen wegen der Bauarbeiten bis Juli 2027.',
+        target: 'basti'
+      }));
+
+      document.getElementById('pm-routes-container').innerHTML = pmCards.join('');
+
+      const statusBox = document.getElementById('fynn-requests-status');
+      if (state.requests.length === 0) {
+        statusBox.innerHTML = '<p class="text-slate-400 italic">Noch keine Anfragen gesendet.</p>';
+      } else {
+        statusBox.innerHTML = state.requests.map(function (r) {
+          const pill = r.status === 'approved'
+            ? '<span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-bold">Zugesagt</span>'
+            : r.status === 'counter'
+              ? '<span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-bold">Gegenvorschlag</span>'
+              : r.status === 'declined'
+                ? '<span class="bg-rose-100 text-rose-800 px-2 py-0.5 rounded-full font-bold">Abgesagt</span>'
+                : '<span class="bg-slate-200 text-slate-700 px-2 py-0.5 rounded-full font-bold">Offen</span>';
+          const who = r.target === 'janine' ? 'Janine' : 'Basti';
+          return [
+            '<div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">',
+            '  <div class="flex items-center justify-between gap-2 mb-1">',
+            '    <span class="font-bold text-slate-900">' + escapeHtml(r.dayLabel) + ' • ' + escapeHtml(r.direction) + '</span>',
+            pill,
+            '  </div>',
+            '  <p class="font-medium text-slate-700">' + escapeHtml(r.title) + '</p>',
+            r.reply ? '  <p class="mt-1 font-semibold text-indigo-700">' + who + ': „' + escapeHtml(r.reply) + '“</p>' : '',
+            '</div>'
+          ].join('');
+        }).join('');
+      }
+    }
+
+    function renderQuota() {
+      document.getElementById('q-workdays').value = state.quota.workdays;
+      document.getElementById('q-holidays').value = state.quota.holidays;
+      document.getElementById('q-sick').value = state.quota.sick;
+
+      const net = Math.max(1, state.quota.workdays - state.quota.holidays - state.quota.sick);
+      const exact = net * 0.4;
+      const req = Math.ceil(exact);
+      const buf = req + 1;
+
+      document.getElementById('q-res-net').textContent = String(net);
+      document.getElementById('q-res-req').textContent = req + ' Tage';
+      document.getElementById('q-res-detail').textContent = net + ' × 0,40 = ' + exact.toFixed(1).replace('.', ',') + ' (aufgerundet)';
+      document.getElementById('q-res-buf').textContent = buf + ' Tage';
+    }
+
+    function renderBastiView() {
+      renderTwinsOverviewGrid('basti-twins-overview');
+
+      const grid = document.getElementById('basti-week-grid');
+      let officeCount = 0;
+      const cards = Object.keys(state.week).map(function (key) {
+        const d = state.week[key];
+        if (d.work === 'office' || d.work === 'split_am' || d.work === 'split_pm') {
+          officeCount += 1;
+        }
+        return [
+          '<div class="bg-slate-50 border border-slate-200 rounded-2xl p-3">',
+          '  <label class="block text-xs font-extrabold text-slate-900 mb-2">' + escapeHtml(d.label) + '</label>',
+          '  <select onchange="updateWeekWork(\'' + key + '\', this.value)" class="w-full bg-white border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-800">',
+          '    <option value="ho"' + (d.work === 'ho' ? ' selected' : '') + '>HO</option>',
+          '    <option value="office"' + (d.work === 'office' ? ' selected' : '') + '>Büro (ganztags)</option>',
+          '    <option value="split_am"' + (d.work === 'split_am' ? ' selected' : '') + '>Split: Morgens Büro → Nachmittags HO</option>',
+          '    <option value="split_pm"' + (d.work === 'split_pm' ? ' selected' : '') + '>Split: Morgens HO → Nachmittags Büro</option>',
+          '  </select>',
+          '</div>'
+        ].join('');
+      });
+      grid.innerHTML = cards.join('');
+
+      const badge = document.getElementById('week-office-badge');
+      const warn = document.getElementById('week-warning-box');
+      badge.textContent = officeCount + (officeCount === 1 ? ' Tag' : ' Tage') + ' mit Büro-Präsenz';
+      if (officeCount < 2) {
+        badge.className = 'text-xs font-bold px-3 py-1.5 rounded-full bg-amber-100 text-amber-800';
+        warn.classList.remove('hidden');
+      } else {
+        badge.className = 'text-xs font-bold px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-800';
+        warn.classList.add('hidden');
+      }
+
+      const bList = document.getElementById('basti-blockers-list');
+      bList.innerHTML = state.blockers.map(function (b) {
+        return [
+          '<div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">',
+          '  <div><span class="font-extrabold text-slate-900">' + escapeHtml(b.day) + ' ' + escapeHtml(b.time) + ':</span> <span class="text-slate-700">' + escapeHtml(b.title) + '</span></div>',
+          '  <button type="button" onclick="removeBlocker(\'' + escapeHtml(b.id) + '\')" class="text-slate-400 hover:text-rose-600 font-bold px-1 no-print" title="Löschen">✕</button>',
+          '</div>'
+        ].join('');
+      }).join('');
+
+      const bastiReqs = state.requests.filter(function (r) { return r.target !== 'janine'; });
+      const pending = bastiReqs.filter(function (r) { return r.status === 'pending'; }).length;
+      const tabBadge = document.getElementById('badge-basti');
+      tabBadge.textContent = String(pending);
+      tabBadge.classList.toggle('hidden', pending === 0);
+
+      const reqContainer = document.getElementById('basti-requests-list');
+      if (bastiReqs.length === 0) {
+        reqContainer.innerHTML = '<p class="text-sm text-slate-400 italic py-4">Keine offenen Anfragen.</p>';
+      } else {
+        reqContainer.innerHTML = bastiReqs.map(function (r) { return renderRequestCard(r, 'Gegenvorschlag senden'); }).join('');
+      }
+    }
+
+    function renderJanineView() {
+      renderTwinsOverviewGrid('janine-twins-overview');
+
+      document.getElementById('janine-active').checked = Boolean(state.janine.active);
+      document.getElementById('janine-location').value = state.janine.location;
+      document.getElementById('janine-window').value = state.janine.timeWindow;
+
+      const janineReqs = state.requests.filter(function (r) { return r.target === 'janine'; });
+      const pending = janineReqs.filter(function (r) { return r.status === 'pending'; }).length;
+      const tabBadge = document.getElementById('badge-janine');
+      tabBadge.textContent = String(pending);
+      tabBadge.classList.toggle('hidden', pending === 0);
+
+      const reqContainer = document.getElementById('janine-requests-list');
+      if (janineReqs.length === 0) {
+        reqContainer.innerHTML = '<p class="text-sm text-slate-400 italic py-4">Keine offenen Anfragen an Janine.</p>';
+      } else {
+        reqContainer.innerHTML = janineReqs.map(function (r) { return renderRequestCard(r, 'Alternativzeit vorschlagen'); }).join('');
+      }
+    }
+
+    function renderRequestCard(r, counterLabel) {
+      const actions = r.status === 'pending'
+        ? [
+            '<div class="mt-3 space-y-2 no-print">',
+            '  <input id="counter-' + escapeHtml(r.id) + '" type="text" placeholder="Optional: ' + escapeHtml(counterLabel) + '…" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs" />',
+            '  <div class="flex flex-wrap gap-2">',
+            '    <button type="button" onclick="respondRequest(\'' + escapeHtml(r.id) + '\', \'approved\')" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition">Zusagen</button>',
+            '    <button type="button" onclick="respondRequest(\'' + escapeHtml(r.id) + '\', \'declined\')" class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition">Absagen</button>',
+            '    <button type="button" onclick="respondRequest(\'' + escapeHtml(r.id) + '\', \'counter\')" class="bg-amber-500 hover:bg-amber-400 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition">' + escapeHtml(counterLabel) + '</button>',
+            '  </div>',
+            '</div>'
+          ].join('')
+        : '<p class="text-xs font-bold mt-2 text-slate-700">Status: ' + escapeHtml(r.status === 'approved' ? 'Zugesagt' : r.status === 'counter' ? 'Gegenvorschlag' : 'Abgesagt') + ' — ' + escapeHtml(r.reply) + '</p>';
+
+      return [
+        '<div class="rounded-2xl border ' + (r.status === 'pending' ? 'border-indigo-300 bg-indigo-50/40' : 'border-slate-200 bg-slate-50') + ' p-4">',
+        '  <div class="flex flex-wrap items-center justify-between gap-2 mb-1">',
+        '    <span class="text-xs font-extrabold text-slate-900">' + escapeHtml(r.dayLabel) + ' • ' + escapeHtml(r.direction) + ' (' + escapeHtml(r.start) + '–' + escapeHtml(r.end) + ')</span>',
+        '    <span class="text-[11px] text-slate-500">' + escapeHtml(r.createdAt) + ' Uhr</span>',
+        '  </div>',
+        '  <p class="text-sm font-bold text-slate-900">' + escapeHtml(r.title) + '</p>',
+        r.note ? '  <p class="text-xs text-slate-700 mt-1 italic">„' + escapeHtml(r.note) + '“</p>' : '',
+        actions,
+        '</div>'
+      ].join('');
+    }
+
+    function renderAll() {
+      renderFynnView();
+      renderQuota();
+      renderBastiView();
+      renderJanineView();
+    }
+
+    document.addEventListener('DOMContentLoaded', renderAll);
+  </script>
+</body>
+</html>
+```
